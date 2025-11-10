@@ -4,6 +4,7 @@ import requests
 import config
 from logging_utils import log
 from models import ContractPayload, ElementPayload
+from http_client import get_session
 
 def get_list_of_cups_for_project(token, project_id):
     """Obtiene la lista de contratos (CUPS) para un proyecto."""
@@ -12,7 +13,8 @@ def get_list_of_cups_for_project(token, project_id):
         "Authorization": f"Bearer {token}",
     }
 
-    response = requests.get(config.CATALOG_URL + f"/project/{project_id}/contracts", headers=headers)
+    session = get_session()
+    response = session.get(config.CATALOG_URL + f"/project/{project_id}/contracts", headers=headers)
 
     if response.status_code == 200:
         contracts = response.json()
@@ -49,8 +51,9 @@ def create_contract(token, project_id, payload: ContractPayload):
 
     data = payload.to_dict()
 
-    response = requests.post(
-        config.CATALOG_URL + f"/project/{project_id}/contracts",
+    session = get_session()
+    response = session.post(
+        config.CATALOG_URL + f"/project/{project_id}/contract",
         json=data,
         headers=headers,
     )
@@ -70,8 +73,9 @@ def get_contract_details(token, project_id, contract_id):
         "Authorization": f"Bearer {token}",
     }
 
-    response = requests.get(
-        config.CATALOG_URL + f"/project/{project_id}/contracts/{contract_id}",
+    session = get_session()
+    response = session.get(
+        config.CATALOG_URL + f"/project/{project_id}/contract/{contract_id}",
         headers=headers,
     )
 
@@ -82,48 +86,109 @@ def get_contract_details(token, project_id, contract_id):
         log(f"❌ Error al obtener detalles del contrato: {response.status_code} {response.text}")
         return None
 
-def update_contract(token, project_id, contract_id, rate, powers):
-    """Actualiza la tarifa y potencias de un contrato."""
+def update_contract_powers(token, project_id, contract_id, powers, date_change):
+    """Actualiza las potencias de un contrato.
+    
+    Args:
+        token: Token de autenticación
+        project_id: ID del proyecto
+        contract_id: ID del contrato
+        powers: Lista de potencias
+        date_change: Fecha de cambio (opcional, formato YYYY-MM-DD)
+    """
     headers = {
         "accept": "application/json",
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
 
-    payload = {"rate": rate, "powers": powers}
+    payload = {"powers": powers, "dateChange": date_change}
 
-    response = requests.put(
-        config.CATALOG_URL + f"/project/{project_id}/contracts/{contract_id}",
+    session = get_session()
+    response = session.put(
+        config.CATALOG_URL + f"/project/{project_id}/contract/{contract_id}/powers",
         json=payload,
         headers=headers,
     )
 
     if response.status_code == 200:
-        log("✅ Contrato actualizado exitosamente")
-        return response.json()
+        log("✅ Potencias del contrato actualizadas exitosamente")
+        return 
     else:
-        log(f"❌ Error al actualizar contrato: {response.status_code} {response.text}")
+        log(f"❌ Error al actualizar potencias: {response.status_code} {response.text}")
+        log(f"Payload enviado: {payload}")
         return None
 
-def check_and_update_contract(token, project_id, contract, target_rate, target_powers):
-    """Verifica y actualiza la tarifa y potencias del contrato si es necesario."""
-    contract_id = contract.get("id")
-    current_rate = contract.get("rate")
+def update_contract_rate(token, project_id, contract_id, rate, date_change):
+    """Actualiza la tarifa de un contrato.
+    
+    Args:
+        token: Token de autenticación
+        project_id: ID del proyecto
+        contract_id: ID del contrato
+        rate: ID de la nueva tarifa
+        date_change: Fecha de cambio (opcional, formato YYYY-MM-DD)
+    """
+    headers = {
+        "accept": "application/json",
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    payload = {"idRate": rate, "dateChange": date_change}
+
+    session = get_session()
+    response = session.put(
+        config.CATALOG_URL + f"/project/{project_id}/contract/{contract_id}/rate",
+        json=payload,
+        headers=headers,
+    )
+
+    if response.status_code == 200:
+        log("✅ Tarifa del contrato actualizada exitosamente")
+        return response.json()
+    else:
+        log(f"❌ Error al actualizar tarifa: {response.status_code} {response.text}")
+        log(f"Payload enviado: {payload}")
+        return None
+
+def check_and_update_contract_data(token, project_id, contract_cups, target_rate, target_rate_date, target_powers, target_powers_date):
+    """Verifica y actualiza la tarifa y potencias del contrato si es necesario.
+    
+    Args:
+        token: Token de autenticación
+        project_id: ID del proyecto
+        contract_cups: CUPS del contrato
+        target_rate: Tarifa objetivo
+        target_powers: Potencias objetivo
+        date_change: Fecha de cambio (opcional, formato YYYY-MM-DD)
+    """
+    contract = get_contract_details(token, project_id, contract_cups)
+    if not contract:
+        log("❌ Contrato no encontrado. No se puede actualizar.")
+        return None
+
+    current_rate = contract.get("idRate")
     current_powers = contract.get("powers")
 
-    needs_update = False
+    rate_needs_update = current_rate != target_rate
+    powers_need_update = current_powers != target_powers
 
-    if current_rate != target_rate:
+    if rate_needs_update:
         log(f"ℹ️  Tarifa actual ({current_rate}) diferente a la objetivo ({target_rate})")
-        needs_update = True
 
-    if current_powers != target_powers:
+    if powers_need_update:
         log(f"ℹ️  Potencias actuales ({current_powers}) diferentes a las objetivo ({target_powers})")
-        needs_update = True
 
-    if needs_update:
+    if rate_needs_update or powers_need_update:
         log("🔄 Actualizando contrato...")
-        return update_contract(token, project_id, contract_id, target_rate, target_powers)
+        
+        # Si ambos necesitan actualización, usar update_contract_powers que incluye rate y powers
+        if powers_need_update:
+            return update_contract_powers(token, project_id, contract_cups, target_powers, target_powers_date)
+        # Si solo necesita actualizar rate
+        elif rate_needs_update:
+            return update_contract_rate(token, project_id, contract_cups, target_rate, target_rate_date)
     else:
         log("✅ El contrato ya tiene la tarifa y potencias correctas")
         return contract
@@ -144,7 +209,8 @@ def get_element_by_code(token, project_id, code):
         "Authorization": f"Bearer {token}",
     }
 
-    response = requests.get(
+    session = get_session()
+    response = session.get(
         config.CATALOG_URL + f"/project/{project_id}/element/code/{code}",
         headers=headers,
     )
@@ -171,11 +237,13 @@ def create_element(token, project_id, payload: ElementPayload):
         "accept": "application/json",
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
+        "User-Agent": "python-requests/2.31.0",
     }
 
     data = payload.to_dict()
 
-    response = requests.post(
+    session = get_session()
+    response = session.post(
         config.CATALOG_URL + f"/project/{project_id}/element",
         json=data,
         headers=headers,

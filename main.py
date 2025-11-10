@@ -17,7 +17,7 @@ from auth import get_token
 from catalog import (
     check_contract_exists,
     create_contract,
-    check_and_update_contract,
+    check_and_update_contract_data,
     check_or_create_element,
 )
 from timeseries import insert_timeseries_data
@@ -43,10 +43,24 @@ def main():
     
     elem_data = values["element"]
     contract_data = values["contract"]
+
+    contract_rate = values.get("contract_rate", {})
+    contract_powers = values.get("contract_powers", {})
     
-    CUPS = contract_data["cups"]
-    TARGET_RATE = contract_data["idRate"]
-    TARGET_POWERS = contract_data["powers"]
+    cups = contract_data["cups"]
+    target_rate = contract_rate["idRate"]
+    target_rate_date = contract_rate.get("dateChange")
+
+    target_powers = contract_powers.get("powers", [])
+    target_powers_date = contract_powers.get("dateChange")
+    
+    # Obtener dateChange si está disponible en contract_rate o contract_powers
+    rate_date_change = None
+    if "contract_rate" in values and "dateChange" in values["contract_rate"]:
+        rate_date_change = values["contract_rate"]["dateChange"]
+    power_date_change = None
+    if "contract_powers" in values and "dateChange" in values["contract_powers"]:
+        power_date_change = values["contract_powers"]["dateChange"]
 
     log("=" * 60)
     log("INICIO DEL PROCESO DE GESTIÓN DE CONTRATOS (Alta + carga de datos horarios)")
@@ -76,25 +90,29 @@ def main():
 
     # Paso 4: Verificar si el contrato existe
     log("\n--- Paso 4: Verificar existencia del contrato ---")
-    contract = check_contract_exists(token, PROJECT_ID, CUPS)
+    contract = check_contract_exists(token, PROJECT_ID, cups)
 
     # Paso 5: Crear el contrato si no existe
     if not contract:
         log("\n--- Paso 5: Crear contrato ---")
-        contract = create_contract(token, PROJECT_ID, contract_payload)
-        if not contract:
+        contract_id = create_contract(token, PROJECT_ID, contract_payload)
+        if not contract_id:
             log("❌ No se pudo crear el contrato. Finalizando.")
+            return
+        contract = check_contract_exists(token, PROJECT_ID, cups)
+        if not contract:
+            log("❌ No se pudo verificar el contrato recién creado. Finalizando.")
             return
 
     # Paso 6: Verificar y actualizar tarifa y potencias si es necesario
     log("\n--- Paso 6: Verificar y actualizar tarifa/potencias ---")
-    contract = check_and_update_contract(token, PROJECT_ID, contract, TARGET_RATE, TARGET_POWERS)
+    contract = check_and_update_contract_data(token, PROJECT_ID, contract, target_rate, target_rate_date, target_powers, target_powers_date)
 
     # Paso 7: Insertar consumos horarios
     if config.TIMESERIES_URL:
         log("\n--- Paso 7: Insertar consumos horarios ---")
         sample_data = generate_sample_hourly_data("2025-01-01", hours=24)
-        insert_timeseries_data(token, CUPS, sample_data)
+        insert_timeseries_data(token, cups, sample_data)
     else:
         log("\n⚠️  API_TIMESERIES_URL no configurado, saltando inserción de consumos")
 

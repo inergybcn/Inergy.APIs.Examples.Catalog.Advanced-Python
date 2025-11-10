@@ -25,6 +25,8 @@ API_EMAIL=#tu_correo_con_cuenta_inergy
 API_PASSWORD=#password
 
 ENABLE_LOGGING=true
+API_SSL_VERIFY=true            # (opcional) poner false para ignorar SSL en DEV (no recomendado)
+API_CA_BUNDLE=certs/dev-ca.pem # (opcional) ruta a CA propia para confiar certificados locales
 ```
 
 Para no molestar instalando globalmente paquetes de python, siempre recomendamos el uso de `virtual environment`.
@@ -91,9 +93,34 @@ utils.py            # Funciones auxiliares (carga JSON, builders de payloads)
 main.py             # Orquestación del flujo completo
 values_example.json # Valores de ejemplo para elementos y contratos
 requirements.txt    # Dependencias (requests, python-dotenv)
+http_client.py      # Sesión HTTP compartida con control de verificación SSL/CA
 ```
 
 Tras configurar tu entorno (`.env`) y ajustar `values_example.json`, ejecuta `python main.py`.
+
+### Certificados SSL en entorno local (localhost)
+
+Si tu API corre en `https://localhost:PORT` con un certificado auto-firmado, tendrás un error
+`CERTIFICATE_VERIFY_FAILED`. Opciones:
+
+1. (Recomendado) Exportar e instalar la CA de desarrollo en el almacén de Windows y usar `API_CA_BUNDLE`.
+2. Establecer `REQUESTS_CA_BUNDLE` apuntando a tu fichero `.pem`.
+3. Como último recurso para desarrollo: `API_SSL_VERIFY=false` (se desactiva la verificación y se ocultan warnings).
+
+Ejemplo para .NET dev-certs:
+
+```powershell
+dotnet dev-certs https --export-path certs/dev.pfx --password P@ssw0rd!
+# Convertir PFX a PEM (requiere OpenSSL instalado):
+openssl pkcs12 -in certs/dev.pfx -nokeys -out certs/dev-ca.pem -passin pass:P@ssw0rd!
+```
+
+Luego en `.env`:
+```
+API_CA_BUNDLE=certs/dev-ca.pem
+```
+
+Evita dejar `API_SSL_VERIFY=false` en commits o entornos productivos.
 
 ## Flujo del ejemplo
 1. **Autenticación**: Obtiene un token de acceso

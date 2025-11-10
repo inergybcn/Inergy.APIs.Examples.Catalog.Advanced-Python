@@ -3,6 +3,7 @@
 import requests
 import config
 from logging_utils import log
+from http_client import get_session
 
 def insert_timeseries_data(token, cups, data):
     """Inserta datos de consumo horario (timeseries) para un CUPS."""
@@ -14,7 +15,8 @@ def insert_timeseries_data(token, cups, data):
 
     payload = {"cups": cups, "data": data}
 
-    response = requests.post(
+    session = get_session()
+    response = session.post(
         config.TIMESERIES_URL + "/timeseries",
         json=payload,
         headers=headers,
