@@ -56,6 +56,22 @@ Dentro del archivo `main.py`, en la función `main()`, puedes configurar:
 - `TARGET_RATE`: Tarifa objetivo para el contrato
 - `TARGET_POWERS`: Lista de potencias objetivo para el contrato
 
+## Estructura del proyecto (refactor modular)
+Se ha dividido el código en módulos para facilitar su mantenimiento:
+
+```
+config.py          # Carga de variables de entorno (.env)
+logging_utils.py   # Función de logging condicional (habilitable vía ENABLE_LOGGING)
+auth.py            # Obtención de token de autenticación
+catalog.py         # Operaciones CRUD y verificación sobre contratos (CUPS)
+timeseries.py      # Inserción de datos de consumo horario
+data_utils.py      # Generación de datos de ejemplo (consumos horarios)
+main.py            # Orquestación del flujo completo
+requirements.txt   # Dependencias (requests, python-dotenv)
+```
+
+Puedes seguir usando `python main.py` tras configurar tu entorno y el archivo `.env`.
+
 ## Flujo del ejemplo
 1. **Autenticación**: Obtiene un token de acceso
 2. **Verificar contrato**: Comprueba si el CUPS existe en el proyecto
