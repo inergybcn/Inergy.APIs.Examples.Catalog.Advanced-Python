@@ -3,6 +3,7 @@
 import requests
 import config
 from logging_utils import log
+from models import ContractPayload
 
 def get_list_of_cups_for_project(token, project_id):
     """Obtiene la lista de contratos (CUPS) para un proyecto."""
@@ -24,36 +25,42 @@ def get_list_of_cups_for_project(token, project_id):
 def check_contract_exists(token, project_id, cups):
     """Verifica si un contrato (CUPS) existe en el proyecto."""
     contracts = get_list_of_cups_for_project(token, project_id)
+    # contracts es una lista de strings ["ES0021000000000000AA", "ES0021000000000000AB", ...]
 
-    for contract in contracts:
-        if contract.get("cups") == cups:
-            log(f"✅ Contrato {cups} encontrado")
-            return contract
+    contracts_found = any(contract for contract in contracts if contract == cups)
+
+    if contracts_found:
+        log(f"✅ Contrato {cups} encontrado")
+        return cups
 
     log(f"ℹ️  Contrato {cups} no existe en el proyecto")
     return None
 
-def create_contract(token, project_id, cups, rate, powers):
-    """Crea un nuevo contrato (CUPS) en el proyecto."""
+def create_contract(token, project_id, payload: ContractPayload):
+    """Crea un nuevo contrato (CUPS) en el proyecto usando el payload completo.
+
+    Para compatibilidad previa, puede adaptarse si antes se enviaban menos campos.
+    """
     headers = {
         "accept": "application/json",
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
 
-    payload = {"cups": cups, "rate": rate, "powers": powers}
+    data = payload.to_dict()
 
     response = requests.post(
         config.CATALOG_URL + f"/project/{project_id}/contracts",
-        json=payload,
+        json=data,
         headers=headers,
     )
 
     if response.status_code in [200, 201]:
-        log(f"✅ Contrato {cups} creado exitosamente")
+        log(f"✅ Contrato {payload.cups} creado exitosamente")
         return response.json()
     else:
         log(f"❌ Error al crear contrato: {response.status_code} {response.text}")
+        log(f"Payload enviado: {data}")
         return None
 
 def get_contract_details(token, project_id, contract_id):
