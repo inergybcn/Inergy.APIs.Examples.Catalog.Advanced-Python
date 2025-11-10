@@ -1,0 +1,2499 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Catalog - SIE API",
+    "description": "SIE API catalog<br/>Version: 2025.11.07",
+    "version": "v1"
+  },
+  "paths": {
+    "/project/{idProject}/contracts": {
+      "get": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Get all contracts",
+        "description": "Gets all the contracts for a project",
+        "operationId": "GetContracts",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}": {
+      "get": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Get contract",
+        "description": "Gets a contract by cups</br><b>Contracted powers</b> are in kW",
+        "operationId": "GetContractByCups",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractGet"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Update contract",
+        "description": "Update a contract",
+        "operationId": "UpdateContract",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/maximeters/{origin}/{startDate}/{endDate}": {
+      "get": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Get contract maximeters",
+        "description": "Gets the maximeters of a contract between two dates",
+        "operationId": "GetContractMaximeters",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "$ref": "#/components/schemas/MaximeterOrigin"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaximeterPeriodGet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract": {
+      "post": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Create contract",
+        "description": "Create a new contract</br><b>Contracted powers</b> are in kW",
+        "operationId": "NewContract",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/rate/history": {
+      "get": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Get contract rate history",
+        "description": "Gets the history of contract rates",
+        "operationId": "GetContractRateHistory",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractRateGet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/rate": {
+      "put": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Update contract rate",
+        "description": "Update a contract rate",
+        "operationId": "UpdateContractRate",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractRatePut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/powers/history": {
+      "get": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Get contract powers history",
+        "description": "Gets the history of contract powers</br><b>Contracted powers</b> are in kW",
+        "operationId": "GetContractPowersHistory",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractPowersPut"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/powers": {
+      "put": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Update contract powers",
+        "description": "Update a contract powers</br><b>Contracted powers</b> are in kW",
+        "operationId": "UpdateContractPowers",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractPowersPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/calculate/poweroptimization": {
+      "post": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Calculate power optimization",
+        "description": "Calculate power optimization for a contract",
+        "operationId": "PowerOptimizationContract",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PowerOptimizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerOptimizationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/contract/{cups}/calculate/finishpoweroptimization": {
+      "post": {
+        "tags": [
+          "1- Contracts"
+        ],
+        "summary": "Finish power optimization",
+        "description": "Finish power optimization for a contract",
+        "operationId": "FinishPowerOptimizationContract",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishPowerOptimizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerOptimizationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/elements": {
+      "get": {
+        "tags": [
+          "2- Elements"
+        ],
+        "summary": "Get all elements",
+        "description": "Gets the elements of a project",
+        "operationId": "GetElements",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ElementMini"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/element/{idElement}/{idUse}": {
+      "get": {
+        "tags": [
+          "2- Elements"
+        ],
+        "summary": "Get element",
+        "description": "Gets an element of a project",
+        "operationId": "GetElement",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "idElement",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "idUse",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElementPoco"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "2- Elements"
+        ],
+        "summary": "Update element",
+        "description": "Updates an element in a project",
+        "operationId": "PutElement",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "idElement",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "idUse",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElementPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/project/{idProject}/element/code/{code}": {
+      "get": {
+        "tags": [
+          "2- Elements"
+        ],
+        "summary": "Get element by code",
+        "description": "Gets an element of a project by code",
+        "operationId": "GetElementByCode",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElementPoco"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/project/{idProject}/element": {
+      "post": {
+        "tags": [
+          "2- Elements"
+        ],
+        "summary": "Create element",
+        "description": "Creates a new element in a project",
+        "operationId": "PostElement",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElementPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElementMini"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/lots": {
+      "get": {
+        "tags": [
+          "3- Lots"
+        ],
+        "summary": "Get all lots of a project",
+        "description": "Gets all the lots of a project",
+        "operationId": "GetLots",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LotGet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/lot/{idLot}/prices": {
+      "get": {
+        "tags": [
+          "3- Lots"
+        ],
+        "summary": "Get prices of a lot",
+        "description": "Gets a lot prices",
+        "operationId": "GetLotPrices",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "idLot",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotPowerGet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rates": {
+      "get": {
+        "tags": [
+          "4- Rates"
+        ],
+        "summary": "Get all rates",
+        "description": "List of rates",
+        "operationId": "GetRates",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RatePOCO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rates/{idSource}": {
+      "get": {
+        "tags": [
+          "4- Rates"
+        ],
+        "summary": "Get all rates by source",
+        "description": "List of rates by source",
+        "operationId": "GetRatesBySource",
+        "parameters": [
+          {
+            "name": "idSource",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RatePOCO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rate/{idRate}": {
+      "get": {
+        "tags": [
+          "4- Rates"
+        ],
+        "summary": "Get rate",
+        "description": "Get a rate by id",
+        "operationId": "GetRate",
+        "parameters": [
+          {
+            "name": "idRate",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateWithPowersGet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rate/{idRate}/periods/{startDate}/{endDate}": {
+      "get": {
+        "tags": [
+          "4- Rates"
+        ],
+        "summary": "Get rate periods",
+        "description": "<h3>Get the rate periods</h3><b>Date format</b>: YYYY-mm-dd",
+        "operationId": "GetRatePeriods",
+        "parameters": [
+          {
+            "name": "idRate",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "idZone",
+            "in": "query",
+            "style": "form",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RatePeriodGet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project/{idProject}/cups/{cups}/bill": {
+      "post": {
+        "tags": [
+          "5- Bills"
+        ],
+        "summary": "Upload to blobstorage container a pdf file",
+        "description": "Upload pdf bill",
+        "operationId": "NewPDFBill",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cups",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FacturaDocPost"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FacturaDocPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacturaDocPostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacturaDocPostResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacturaDocPostResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/zones": {
+      "get": {
+        "tags": [
+          "6- Information"
+        ],
+        "summary": "Get all zones",
+        "description": "List of zones",
+        "operationId": "GetZones",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ZonaPOCO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/zone/{idZone}": {
+      "get": {
+        "tags": [
+          "6- Information"
+        ],
+        "summary": "Get zone",
+        "description": "Zone",
+        "operationId": "GetZone",
+        "parameters": [
+          {
+            "name": "idZone",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZonaPOCO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/subsources": {
+      "get": {
+        "tags": [
+          "6- Information"
+        ],
+        "summary": "Get all sub sources",
+        "description": "List of sub sources",
+        "operationId": "GetSubSources",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubSourcePoco"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/typologies/{idProject}": {
+      "get": {
+        "tags": [
+          "6- Information"
+        ],
+        "summary": "Get all typologies",
+        "description": "Get the list of typologies",
+        "operationId": "GetTypologies",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TypologyPoco"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sectors/{idProject}": {
+      "get": {
+        "tags": [
+          "6- Information"
+        ],
+        "summary": "Get all typologies",
+        "description": "Get the list of typologies",
+        "operationId": "GetSectors",
+        "parameters": [
+          {
+            "name": "idProject",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TypologyPoco"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Get energy sources",
+        "description": "Get energy sources",
+        "operationId": "Sources",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/element-uses": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Get element uses",
+        "description": "Get element uses",
+        "operationId": "ElementUses",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "in": "header",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ElementUseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/languages": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Get languages",
+        "description": "Get languages",
+        "operationId": "Languages",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LanguageDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ContractGet": {
+        "type": "object",
+        "properties": {
+          "idProject": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idContract": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cups": {
+            "type": "string",
+            "nullable": true
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "numberContract": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "idRate": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "rate": {
+            "type": "string",
+            "nullable": true
+          },
+          "idZone": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "zone": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "powers": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true
+          },
+          "element": {
+            "$ref": "#/components/schemas/ElementPoco"
+          },
+          "idLot": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isBilledQuarterly": {
+            "type": "boolean"
+          },
+          "isBilledMaximeter": {
+            "type": "boolean"
+          },
+          "isICP": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContractPost": {
+        "type": "object",
+        "properties": {
+          "cups": {
+            "type": "string",
+            "nullable": true
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idSubSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "numberContract": {
+            "type": "string",
+            "nullable": true
+          },
+          "idZone": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idElement": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "idRate": {
+            "type": "integer",
+            "format": "int32",
+            "default": null,
+            "nullable": true
+          },
+          "powers": {
+            "maxItems": 6,
+            "minItems": 6,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "default": null,
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContractPowersPut": {
+        "required": [
+          "powers"
+        ],
+        "type": "object",
+        "properties": {
+          "powers": {
+            "maxItems": 6,
+            "minItems": 6,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "dateChange": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContractPut": {
+        "type": "object",
+        "properties": {
+          "numberContract": {
+            "type": "string",
+            "nullable": true
+          },
+          "idElement": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContractRateGet": {
+        "type": "object",
+        "properties": {
+          "idRate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dateChange": {
+            "type": "string",
+            "format": "date"
+          },
+          "rate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContractRatePut": {
+        "type": "object",
+        "properties": {
+          "idRate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dateChange": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ElementMini": {
+        "type": "object",
+        "properties": {
+          "idElement": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ElementPoco": {
+        "type": "object",
+        "properties": {
+          "idElement": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "idTypology": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "typology": {
+            "type": "string",
+            "nullable": true
+          },
+          "idGroupedTypology": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "groupedTypology": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "zipCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ElementPost": {
+        "type": "object",
+        "properties": {
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "idTypology": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idSector": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPerson": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ElementPut": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "idTypology": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idSector": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPerson": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ElementUseDTO": {
+        "type": "object",
+        "properties": {
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FacturaDocPost": {
+        "type": "object",
+        "properties": {
+          "formFile": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "extension": {
+            "type": "string",
+            "nullable": true
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FacturaDocPostResponse": {
+        "type": "object",
+        "properties": {
+          "formFile": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "extension": {
+            "type": "string",
+            "nullable": true
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isError": {
+            "type": "boolean"
+          },
+          "idFacturaDoc": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinishPowerOptimizationRequest": {
+        "type": "object",
+        "properties": {
+          "powerOptimizationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LanguageDTO": {
+        "type": "object",
+        "properties": {
+          "idLanguage": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LotGet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "idRate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LotPowerGet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "idRate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "power": {
+            "$ref": "#/components/schemas/PeriodTerms"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaximeterOrigin": {
+        "enum": [
+          "Invoice",
+          "Measure"
+        ],
+        "type": "string"
+      },
+      "MaximeterPeriodGet": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "p1": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "p2": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "p3": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "p4": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "p5": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "p6": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PeriodTerms": {
+        "type": "object",
+        "properties": {
+          "p1": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "p2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "p3": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "p4": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "p5": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "p6": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PowerOptimizationRequest": {
+        "type": "object",
+        "properties": {
+          "powerOptimizationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contractId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "currentLotId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newLotId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currentPowers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double",
+              "nullable": true
+            },
+            "nullable": true
+          },
+          "optimizedPowers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double",
+              "nullable": true
+            },
+            "nullable": true
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "dataOrigins": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "calculatedNewPowerCost": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "percentageIntegrityQuarterhourlyPower": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "numberInvoicesWithoutMaximeters": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "numberInvoicesSkipped": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "numberInvoicesOverlapped": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maximeterBarPlot": {
+            "type": "string",
+            "nullable": true
+          },
+          "maximeterHeatmap": {
+            "type": "string",
+            "nullable": true
+          },
+          "quarterhourlyKpis": {
+            "type": "string",
+            "nullable": true
+          },
+          "quarterhourlyHeatmap": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PowerOptimizationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RatePOCO": {
+        "type": "object",
+        "properties": {
+          "idRate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RatePeriodGet": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "hourPeriod": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ratePeriod": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RatePowersGet": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "excessPowerTerm": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "maximeterMultiplier": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "excessMaximenterTerms": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true
+          },
+          "kpTerms": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RateWithPowersGet": {
+        "type": "object",
+        "properties": {
+          "idRate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "powers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatePowersGet"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SourceDTO": {
+        "type": "object",
+        "properties": {
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SubSourcePoco": {
+        "type": "object",
+        "properties": {
+          "idSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idSubSource": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TypologyPoco": {
+        "type": "object",
+        "properties": {
+          "idTypology": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "typology": {
+            "type": "string",
+            "nullable": true
+          },
+          "idUse": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZonaPOCO": {
+        "type": "object",
+        "properties": {
+          "idZona": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "zona": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Enter 'Bearer' [space] and then your valid token in the text input below.\r\n\r\nExample: \"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\"\r\n\r\nYou can get it in the Inergy Auth Portal",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": [ ]
+    }
+  ]
+}

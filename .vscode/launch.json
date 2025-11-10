@@ -1,0 +1,21 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Python Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${cwd}/main.py",
+            "console": "integratedTerminal",
+            // Fuerza el uso del intérprete de Python dentro del venv del workspace
+            // En Windows: venv/Scripts/python.exe | En Linux/macOS: venv/bin/python
+            "python": "${workspaceFolder}/venv/Scripts/python.exe",
+            // Opcional: cargar variables desde .env al iniciar el debug
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

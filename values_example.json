@@ -1,0 +1,67 @@
+{
+  "project": {
+    "id": 795,
+    "description": "ID del proyecto donde se gestionarán elementos y contratos"
+  },
+  "element": {
+    "code": "test_001",
+    "name": "Elemento Test 001",
+    "description": "Elemento creado automáticamente para pruebas",
+    "idUse": 0,
+    "idTypology": 9,
+    "idSector": null,
+    "startDate": "2025-01-01",
+    "endDate": null,
+    "address": "Calle Prueba 123",
+    "city": "Barcelona",
+    "postalCode": "08001",
+    "latitude": 41.4036,
+    "longitude": 2.1745,
+    "phone": null,
+    "email": null,
+    "contactPerson": null
+  },
+  "contract": {
+    "cups": "ES0021000000000000AA",
+    "numberContract": "NC-TEST-001",
+    "description": "Contrato de prueba",
+    "idSource": 0,
+    "idSubSource": 5,
+    "idZone": 1,
+    "idRate": 13,
+    "startDate": "2025-01-01",
+    "endDate": "2025-12-31",
+    "powers": [
+      3.3,
+      3.3,
+      3.3,
+      3.3,
+      3.3,
+      3.3
+    ]
+  },
+  "contract_rate": {
+    "idRate": 13,
+    "dateChange": "2025-05-10"
+  },
+  "contract_powers": {
+    "powers": [
+      3.3,
+      3.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dateChange": "2025-06-10"
+  },
+  "notes": {
+    "idSource": "0 = Energía eléctrica (verificar catálogo con /sources)",
+    "idSubSource": "5 = Electricidad (verificar catálogo con /subsources)",
+    "idUse": "0 = Edificio (verificar catálogo con /element-uses)",
+    "idZone": "1 = Península (verificar catálogo con /zones)",
+    "idRate": "ID de la tarifa (verificar catálogo con /rates) (ejemplo: 13 = 2.0TD)",
+    "idTypology": "ID de la tipología del elemento (verificar con /typologies/{idProject}) (ejemplo: 9 = Otros - Depende del proyecto)",
+    "powers": "Array de 6 valores en kW correspondientes a los períodos de la tarifa"
+  }
+}
