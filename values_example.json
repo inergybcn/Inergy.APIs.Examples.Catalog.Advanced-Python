@@ -47,13 +47,13 @@
   "contract_powers": {
     "powers": [
       3.3,
-      3.3,
+      3.6,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "dateChange": "2025-05-10"
+    "dateChange": "2025-06-10"
   },
   "notes": {
     "idSource": "0 = Energía eléctrica (verificar catálogo con /sources)",
