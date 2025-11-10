@@ -20,7 +20,10 @@ from catalog import (
     check_and_update_contract_data,
     check_or_create_element,
 )
-from timeseries import insert_timeseries_data
+from timeseries import (
+    insert_timeseries_data,
+    validate_inserted_timeseries,
+)
 from data_utils import generate_sample_hourly_data
 from utils import (
     load_values_from_json,
@@ -110,9 +113,26 @@ def main():
 
     # Paso 7: Insertar consumos horarios
     if config.TIMESERIES_URL:
+        metadata = {
+            "timezone": "Europe/Madrid",
+            "dataOrigin": "LoadCurve",
+            "net": "true",
+            "frequency": "PT1H",
+            "readingType": "Real",
+        }
         log("\n--- Paso 7: Insertar consumos horarios ---")
         sample_data = generate_sample_hourly_data("2025-01-01", hours=24)
-        insert_timeseries_data(token, cups, sample_data)
+        insert_success = insert_timeseries_data(token, cups, sample_data, metadata)
+        if not insert_success:
+            log("❌ No se pudo insertar los datos de series temporales.")
+        else:
+            log("✅ Datos de series temporales insertados.")
+            # Vamos a validar que se han insertado correctamente
+            validated = validate_inserted_timeseries(token, cups, sample_data, metadata)
+            if not validated:
+                log("❌ La validación de los datos insertados falló.")
+            else:
+                log("✅ Validación de los datos insertados exitosa.")
     else:
         log("\n⚠️  API_TIMESERIES_URL no configurado, saltando inserción de consumos")
 
