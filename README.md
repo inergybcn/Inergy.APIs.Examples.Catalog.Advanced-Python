@@ -53,6 +53,20 @@ Una vez activado el entorno virtual e instaladas las dependencias, puedes ejecut
 
 `python main.py`
 
+## Actualización de tarifa y potencias 
+
+El ejemplo incluye la actualización de la tarifa (rate) y las potencias (powers) de un contrato, soportando el campo `dateChange` para indicar desde qué fecha aplicar el cambio.
+
+- En `values_example.json` puedes configurar:
+	- `contract_rate`: `{ "idRate": 13, "dateChange": "YYYY-MM-DD" }`
+	- `contract_powers`: `{ "powers": [..6 valores..], "dateChange": "YYYY-MM-DD" }`
+- El `main.py` detecta automáticamente `dateChange` (si está definido) y lo pasa a `check_and_update_contract_data(...)`.
+- Los endpoints utilizados son:
+	- `PUT /project/{idProject}/contract/{idContract}/rate` con payload `{ "rate": <idRate>, "dateChange": "YYYY-MM-DD" }`
+	- `PUT /project/{idProject}/contract/{idContract}/powers` con payload `{ "rate": <idRate>, "powers": [..6 valores..], "dateChange": "YYYY-MM-DD" }`
+
+Consulta la guía detallada en `docs/UPDATE_RATE_POWERS.md`.
+
 ## Configuración
 
 ### Archivo `values_example.json`
