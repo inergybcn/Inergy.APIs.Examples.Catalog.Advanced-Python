@@ -1,9 +1,6 @@
 # Inergy.Examples.IntegrationAPIs-Python (Advanced)
 Ejemplo avanzado de uso de las APIs de Inergy, escrito en python
 
-## Autor
-**Javi Gárate** - [github.com/jginternational](https://github.com/jginternational)
-
 ## Descripción
 Este ejemplo demuestra cómo:
 - Obtener token de autenticación
@@ -148,3 +145,6 @@ Evita dejar `API_SSL_VERIFY=false` en commits o entornos productivos.
 5. **Actualizar contrato**: Si existe pero tiene tarifa/potencias diferentes, las actualiza
 6. **Insertar consumos**: Genera e inserta datos de ejemplo de consumos horarios
 
+
+## Autor
+**Javi Gárate** - [github.com/jginternational](https://github.com/jginternational)
