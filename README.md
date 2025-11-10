@@ -14,7 +14,7 @@ Este ejemplo demuestra cómo:
 - **Timeseries API**: https://timeseries-dev.inergy.online/swagger/v1/swagger.json
 
 ## Cómo ejecuto este ejemplo?
-Crearemos un archivo con las variables de entorno `.env` que tendrá este contenido:
+Crearemos un archivo con las variables de entorno `.env` (puedes copiar `.env.example` como base) que tendrá este contenido:
 ```
 API_AUTH_URL=https://auth-dev.inergy.online
 API_CATALOG_URL=https://sie-api-catalog-dev.inergy.online
@@ -26,11 +26,22 @@ ENABLE_LOGGING=true
 ```
 
 Para no molestar instalando globalmente paquetes de python, siempre recomendamos el uso de `virtual environment`.
+
+### Windows
 Asumiendo que estas en entorno Windows, con python instalado, ejecuta:
 
 ```bash
 py -m venv venv
 .\venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Linux/macOS
+Si estás en Linux o macOS, ejecuta:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
