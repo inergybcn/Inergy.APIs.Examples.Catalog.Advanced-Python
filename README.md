@@ -10,8 +10,8 @@ Este ejemplo demuestra cómo:
 - Insertar consumos horarios mediante la API de Timeseries
 
 ## APIs utilizadas
-- **Catalog API**: https://sie-api-catalog-dev.inergy.online/swagger/v1/swagger.json
-- **Timeseries API**: https://timeseries-dev.inergy.online/swagger/v1/swagger.json
+- **Catalog API**: https://sie-api-catalog-dev.inergy.online
+- **Timeseries API**: https://timeseries-dev.inergy.online
 
 ## Cómo ejecuto este ejemplo?
 Crearemos un archivo con las variables de entorno `.env` (puedes copiar `.env.example` como base) que tendrá este contenido:
@@ -56,7 +56,7 @@ Dentro del archivo `main.py`, en la función `main()`, puedes configurar:
 - `TARGET_RATE`: Tarifa objetivo para el contrato
 - `TARGET_POWERS`: Lista de potencias objetivo para el contrato
 
-## Estructura del proyecto (refactor modular)
+## Estructura del proyecto
 Se ha dividido el código en módulos para facilitar su mantenimiento:
 
 ```

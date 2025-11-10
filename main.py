@@ -16,6 +16,8 @@ from catalog import (
     create_contract,
     check_and_update_contract,
 )
+from models import ContractPayload
+from datetime import date
 from timeseries import insert_timeseries_data
 from data_utils import generate_sample_hourly_data
 import config
@@ -25,8 +27,24 @@ def main():
     # Configuración de ejemplo (puede externalizarse si se desea parametrizar)
     PROJECT_ID = 795
     CUPS = "ES0021000000000000AA"  # Ejemplo de CUPS
-    TARGET_RATE = "2.0TD"  # Tarifa objetivo
-    TARGET_POWERS = [3.3, 3.3]  # Potencias objetivo
+    TARGET_RATE = 0  # idRate ahora esperado (ejemplo: 0)
+    TARGET_POWERS = [3.3, 3.3, 3.3, 3.3, 3.3, 3.3]  # 6 potencias requeridas
+
+    # Datos adicionales requeridos para alta de contrato
+    contract_payload = ContractPayload(
+        cups=CUPS,
+        idSource=0,     # Energia eléctrica
+        idSubSource=5,  # Electricidad
+        numberContract="NC-TEST-001",
+        idZone=0,
+        idElement=0,
+        idUse=0,
+        startDate=date(2025, 1, 1),
+        endDate=None,
+        description="Contrato de prueba",
+        idRate=TARGET_RATE,
+        powers=TARGET_POWERS,
+    )
 
     log("=" * 50)
     log("INICIO DEL PROCESO DE GESTIÓN DE CONTRATOS")
@@ -45,7 +63,7 @@ def main():
     # Paso 3: Crear el contrato si no existe
     if not contract:
         log("\n--- Paso 3: Crear contrato ---")
-        contract = create_contract(token, PROJECT_ID, CUPS, TARGET_RATE, TARGET_POWERS)
+        contract = create_contract(token, PROJECT_ID, contract_payload)
         if not contract:
             log("❌ No se pudo crear el contrato. Finalizando.")
             return
