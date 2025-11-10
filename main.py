@@ -4,9 +4,12 @@ El resto de la lógica se ha extraído a módulos especializados:
   - config.py: carga de variables de entorno
   - logging_utils.py: logging condicional
   - auth.py: autenticación y obtención de token
-  - catalog.py: operaciones sobre contratos (CUPS)
+  - catalog.py: operaciones sobre contratos (CUPS) y elementos
   - timeseries.py: inserción de datos horarios
   - data_utils.py: generación de datos de ejemplo
+  - utils.py: funciones auxiliares (carga JSON, builders)
+  - models.py: modelos de datos (ElementPayload, ContractPayload)
+  - values_example.json: valores de ejemplo para elementos y contratos
 """
 
 from logging_utils import log
@@ -15,40 +18,39 @@ from catalog import (
     check_contract_exists,
     create_contract,
     check_and_update_contract,
+    check_or_create_element,
 )
-from models import ContractPayload
-from datetime import date
 from timeseries import insert_timeseries_data
 from data_utils import generate_sample_hourly_data
+from utils import (
+    load_values_from_json,
+    build_element_payload,
+    build_contract_payload,
+)
 import config
+
 
 def main():
     """Flujo principal del ejemplo avanzado."""
-    # Configuración de ejemplo (puede externalizarse si se desea parametrizar)
-    PROJECT_ID = 795
-    CUPS = "ES0021000000000000AA"  # Ejemplo de CUPS
-    TARGET_RATE = 0  # idRate ahora esperado (ejemplo: 0)
-    TARGET_POWERS = [3.3, 3.3, 3.3, 3.3, 3.3, 3.3]  # 6 potencias requeridas
+    # Cargar valores desde JSON
+    values = load_values_from_json("values_example.json")
+    if not values:
+        log("❌ No se pudieron cargar valores. Finalizando.")
+        return
 
-    # Datos adicionales requeridos para alta de contrato
-    contract_payload = ContractPayload(
-        cups=CUPS,
-        idSource=0,     # Energia eléctrica
-        idSubSource=5,  # Electricidad
-        numberContract="NC-TEST-001",
-        idZone=0,
-        idElement=0,
-        idUse=0,
-        startDate=date(2025, 1, 1),
-        endDate=None,
-        description="Contrato de prueba",
-        idRate=TARGET_RATE,
-        powers=TARGET_POWERS,
-    )
+    # Extraer valores del JSON
+    PROJECT_ID = values["project"]["id"]
+    
+    elem_data = values["element"]
+    contract_data = values["contract"]
+    
+    CUPS = contract_data["cups"]
+    TARGET_RATE = contract_data["idRate"]
+    TARGET_POWERS = contract_data["powers"]
 
-    log("=" * 50)
-    log("INICIO DEL PROCESO DE GESTIÓN DE CONTRATOS")
-    log("=" * 50)
+    log("=" * 60)
+    log("INICIO DEL PROCESO DE GESTIÓN DE CONTRATOS (Alta + carga de datos horarios)")
+    log("=" * 60)
 
     # Paso 1: Obtener token de autenticación
     token = get_token()
@@ -56,25 +58,41 @@ def main():
         log("❌ No se pudo obtener el token. Finalizando.")
         return
 
-    # Paso 2: Verificar si el contrato existe
-    log("\n--- Paso 2: Verificar existencia del contrato ---")
+    # Paso 2: Verificar/crear elemento al que vincular el contrato
+    log("\n--- Paso 2: Verificar/crear elemento ---")
+    element_payload = build_element_payload(elem_data)
+
+    element = check_or_create_element(token, PROJECT_ID, element_payload)
+    if not element:
+        log("❌ No se pudo obtener o crear el elemento. Finalizando.")
+        return
+
+    # Extraer idElement e idUse del elemento obtenido/creado
+    id_element = element.get("idElement")
+    id_use = element.get("idUse")
+
+    # Paso 3: Datos para alta de contrato vinculado al elemento
+    contract_payload = build_contract_payload(contract_data, id_element, id_use)
+
+    # Paso 4: Verificar si el contrato existe
+    log("\n--- Paso 4: Verificar existencia del contrato ---")
     contract = check_contract_exists(token, PROJECT_ID, CUPS)
 
-    # Paso 3: Crear el contrato si no existe
+    # Paso 5: Crear el contrato si no existe
     if not contract:
-        log("\n--- Paso 3: Crear contrato ---")
+        log("\n--- Paso 5: Crear contrato ---")
         contract = create_contract(token, PROJECT_ID, contract_payload)
         if not contract:
             log("❌ No se pudo crear el contrato. Finalizando.")
             return
 
-    # Paso 4: Verificar y actualizar tarifa y potencias si es necesario
-    log("\n--- Paso 4: Verificar y actualizar tarifa/potencias ---")
+    # Paso 6: Verificar y actualizar tarifa y potencias si es necesario
+    log("\n--- Paso 6: Verificar y actualizar tarifa/potencias ---")
     contract = check_and_update_contract(token, PROJECT_ID, contract, TARGET_RATE, TARGET_POWERS)
 
-    # Paso 5: Insertar consumos horarios
+    # Paso 7: Insertar consumos horarios
     if config.TIMESERIES_URL:
-        log("\n--- Paso 5: Insertar consumos horarios ---")
+        log("\n--- Paso 7: Insertar consumos horarios ---")
         sample_data = generate_sample_hourly_data("2025-01-01", hours=24)
         insert_timeseries_data(token, CUPS, sample_data)
     else:

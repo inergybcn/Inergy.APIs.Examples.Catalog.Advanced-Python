@@ -1,9 +1,9 @@
-"""Funciones relacionadas con gestión de contratos (CUPS) en el catálogo."""
+"""Funciones relacionadas con gestión de contratos (CUPS) y elementos en el catálogo."""
 
 import requests
 import config
 from logging_utils import log
-from models import ContractPayload
+from models import ContractPayload, ElementPayload
 
 def get_list_of_cups_for_project(token, project_id):
     """Obtiene la lista de contratos (CUPS) para un proyecto."""
@@ -127,3 +127,78 @@ def check_and_update_contract(token, project_id, contract, target_rate, target_p
     else:
         log("✅ El contrato ya tiene la tarifa y potencias correctas")
         return contract
+
+
+# ============================================================================
+# Funciones de gestión de Elementos
+# ============================================================================
+
+def get_element_by_code(token, project_id, code):
+    """Busca un elemento en el proyecto por su código.
+
+    Retorna el elemento (dict) si existe, None si no se encuentra.
+    Endpoint: GET /project/{idProject}/element/code/{code}
+    """
+    headers = {
+        "accept": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
+
+    response = requests.get(
+        config.CATALOG_URL + f"/project/{project_id}/element/code/{code}",
+        headers=headers,
+    )
+
+    if response.status_code == 200:
+        element = response.json()
+        log(f"✅ Elemento '{code}' encontrado (idElement={element.get('idElement')}, idUse={element.get('idUse')})")
+        return element
+    elif response.status_code == 404:
+        log(f"ℹ️  Elemento '{code}' no existe en el proyecto")
+        return None
+    else:
+        log(f"❌ Error al buscar elemento por código: {response.status_code} {response.text}")
+        return None
+
+
+def create_element(token, project_id, payload: ElementPayload):
+    """Crea un nuevo elemento en el proyecto.
+
+    Endpoint: POST /project/{idProject}/element
+    Retorna el elemento creado (con idElement, idUse, code) si tiene éxito.
+    """
+    headers = {
+        "accept": "application/json",
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    data = payload.to_dict()
+
+    response = requests.post(
+        config.CATALOG_URL + f"/project/{project_id}/element",
+        json=data,
+        headers=headers,
+    )
+
+    if response.status_code in [200, 201]:
+        element = response.json()
+        log(f"✅ Elemento '{payload.code}' creado exitosamente (idElement={element.get('idElement')})")
+        return element
+    else:
+        log(f"❌ Error al crear elemento: {response.status_code} {response.text}")
+        log(f"Payload enviado: {data}")
+        return None
+
+
+def check_or_create_element(token, project_id, element_payload: ElementPayload):
+    """Verifica si un elemento existe por código; si no, lo crea.
+
+    Retorna el elemento (existente o recién creado) con idElement e idUse.
+    """
+    existing = get_element_by_code(token, project_id, element_payload.code)
+    if existing:
+        return existing
+
+    log(f"🔄 Elemento '{element_payload.code}' no existe, creándolo...")
+    return create_element(token, project_id, element_payload)

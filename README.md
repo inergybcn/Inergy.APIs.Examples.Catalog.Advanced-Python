@@ -3,9 +3,11 @@ Ejemplo avanzado de uso de las APIs de Inergy, escrito en python
 
 Este ejemplo demuestra cómo:
 - Obtener token de autenticación
+- Verificar y crear elementos en el catálogo (si no existen)
 - Obtener el catálogo de contratos de un proyecto
 - Verificar si un contrato (CUPS) existe en el proyecto
 - Crear un nuevo contrato si no existe (POST)
+- Vincular contratos a elementos existentes
 - Verificar y actualizar la tarifa y potencias de un contrato (PUT)
 - Insertar consumos horarios mediante la API de Timeseries
 
@@ -50,32 +52,54 @@ Una vez activado el entorno virtual e instaladas las dependencias, puedes ejecut
 `python main.py`
 
 ## Configuración
-Dentro del archivo `main.py`, en la función `main()`, puedes configurar:
-- `PROJECT_ID`: ID del proyecto donde gestionar los contratos
-- `CUPS`: Código del contrato (CUPS) a gestionar
-- `TARGET_RATE`: Tarifa objetivo para el contrato
-- `TARGET_POWERS`: Lista de potencias objetivo para el contrato
+
+### Archivo `values_example.json`
+El script carga la configuración desde `values_example.json`. Este archivo contiene:
+
+- **project**: ID del proyecto donde operar
+- **element**: Datos del elemento a verificar/crear (código, nombre, tipología, dirección, etc.)
+- **contract**: Datos del contrato a verificar/crear (CUPS, tarifa, potencias, fechas, etc.)
+- **notes**: Comentarios sobre IDs de catálogos y su significado
+
+Edita `values_example.json` para ajustar:
+- IDs de catálogo (`idSource`, `idSubSource`, `idZone`, `idRate`, `idTypology`)
+- Código y nombre del elemento
+- CUPS y número de contrato
+- Fechas de vigencia
+- 6 potencias contratadas en kW
+
+**Importante**: Verifica los IDs contra los catálogos de la API:
+- `/sources` para idSource
+- `/subsources` para idSubSource
+- `/zones` para idZone
+- `/rates` o `/rates/{idSource}` para idRate
+- `/typologies/{idProject}` para idTypology
+- `/element-uses` para idUse
 
 ## Estructura del proyecto
 Se ha dividido el código en módulos para facilitar su mantenimiento:
 
 ```
-config.py          # Carga de variables de entorno (.env)
-logging_utils.py   # Función de logging condicional (habilitable vía ENABLE_LOGGING)
-auth.py            # Obtención de token de autenticación
-catalog.py         # Operaciones CRUD y verificación sobre contratos (CUPS)
-timeseries.py      # Inserción de datos de consumo horario
-data_utils.py      # Generación de datos de ejemplo (consumos horarios)
-main.py            # Orquestación del flujo completo
-requirements.txt   # Dependencias (requests, python-dotenv)
+config.py           # Carga de variables de entorno (.env)
+logging_utils.py    # Función de logging condicional (habilitable vía ENABLE_LOGGING)
+auth.py             # Obtención de token de autenticación
+catalog.py          # Operaciones CRUD sobre elementos y contratos (CUPS)
+timeseries.py       # Inserción de datos de consumo horario
+data_utils.py       # Generación de datos de ejemplo (consumos horarios)
+models.py           # Modelos de datos (ElementPayload, ContractPayload)
+utils.py            # Funciones auxiliares (carga JSON, builders de payloads)
+main.py             # Orquestación del flujo completo
+values_example.json # Valores de ejemplo para elementos y contratos
+requirements.txt    # Dependencias (requests, python-dotenv)
 ```
 
-Puedes seguir usando `python main.py` tras configurar tu entorno y el archivo `.env`.
+Tras configurar tu entorno (`.env`) y ajustar `values_example.json`, ejecuta `python main.py`.
 
 ## Flujo del ejemplo
 1. **Autenticación**: Obtiene un token de acceso
-2. **Verificar contrato**: Comprueba si el CUPS existe en el proyecto
-3. **Crear contrato**: Si no existe, lo crea con la tarifa y potencias especificadas
-4. **Actualizar contrato**: Si existe pero tiene tarifa/potencias diferentes, las actualiza
-5. **Insertar consumos**: Genera e inserta datos de ejemplo de consumos horarios
+2. **Verificar/crear elemento**: Busca el elemento por código; si no existe, lo crea
+3. **Verificar contrato**: Comprueba si el CUPS existe en el proyecto
+4. **Crear contrato**: Si no existe, lo crea vinculado al elemento
+5. **Actualizar contrato**: Si existe pero tiene tarifa/potencias diferentes, las actualiza
+6. **Insertar consumos**: Genera e inserta datos de ejemplo de consumos horarios
 

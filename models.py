@@ -6,6 +6,61 @@ from typing import List, Optional, Dict, Any
 
 
 @dataclass
+class ElementPayload:
+    """Representa el payload para crear un elemento (POST /project/{idProject}/element).
+
+    Campos según el schema ElementPost de la API.
+    """
+
+    idUse: int
+    name: str
+    code: str
+    description: Optional[str]
+    startDate: date
+    endDate: Optional[date]
+    address: Optional[str]
+    city: Optional[str]
+    postalCode: Optional[str]
+    latitude: Optional[float]
+    longitude: Optional[float]
+    idTypology: int
+    idSector: Optional[int]
+    phone: Optional[str]
+    email: Optional[str]
+    contactPerson: Optional[str]
+
+    def validate(self) -> None:
+        """Valida reglas básicas antes de enviar."""
+        if not self.code:
+            raise ValueError("code no puede estar vacío")
+        if not self.name:
+            raise ValueError("name no puede estar vacío")
+        if self.endDate and self.startDate > self.endDate:
+            raise ValueError("startDate no puede ser posterior a endDate")
+
+    def to_dict(self) -> Dict[str, Any]:
+        self.validate()
+        return {
+            "idUse": self.idUse,
+            "name": self.name,
+            "code": self.code,
+            "description": self.description,
+            "startDate": self.startDate.isoformat(),
+            "endDate": self.endDate.isoformat() if self.endDate else None,
+            "address": self.address,
+            "city": self.city,
+            "postalCode": self.postalCode,
+            "latitude": self.latitude,
+            "longitude": self.longitude,
+            "idTypology": self.idTypology,
+            "idSector": self.idSector,
+            "phone": self.phone,
+            "email": self.email,
+            "contactPerson": self.contactPerson,
+        }
+
+
+@dataclass
 class ContractPayload:
     """Representa el payload requerido para dar de alta un contrato.
 
