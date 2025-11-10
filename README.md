@@ -1,6 +1,10 @@
 # Inergy.Examples.IntegrationAPIs-Python (Advanced)
 Ejemplo avanzado de uso de las APIs de Inergy, escrito en python
 
+## Autor
+**Javi Gárate** - [github.com/jginternational](https://github.com/jginternational)
+
+## Descripción
 Este ejemplo demuestra cómo:
 - Obtener token de autenticación
 - Verificar y crear elementos en el catálogo (si no existen)

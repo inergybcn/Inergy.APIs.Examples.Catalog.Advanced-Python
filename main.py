@@ -1,5 +1,7 @@
 """Script principal que orquesta el flujo del ejemplo avanzado.
 
+Autor: Javi Gárate - github.com/jginternational
+
 El resto de la lógica se ha extraído a módulos especializados:
   - config.py: carga de variables de entorno
   - logging_utils.py: logging condicional
