@@ -28,8 +28,6 @@ API_EMAIL=#tu_correo_con_cuenta_inergy
 API_PASSWORD=#password
 
 ENABLE_LOGGING=true
-API_SSL_VERIFY=true            # (opcional) poner false para ignorar SSL en DEV (no recomendado)
-API_CA_BUNDLE=certs/dev-ca.pem # (opcional) ruta a CA propia para confiar certificados locales
 ```
 
 Para no molestar instalando globalmente paquetes de python, siempre recomendamos el uso de `virtual environment`.
