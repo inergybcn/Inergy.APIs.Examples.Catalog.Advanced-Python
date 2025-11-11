@@ -4,8 +4,8 @@
     "description": "ID del proyecto donde se gestionarán elementos y contratos"
   },
   "element": {
-    "code": "test_001",
-    "name": "Elemento Test 001",
+    "code": "test_002",
+    "name": "Elemento Test 002",
     "description": "Elemento creado automáticamente para pruebas",
     "idUse": 0,
     "idTypology": 9,
@@ -22,8 +22,8 @@
     "contactPerson": null
   },
   "contract": {
-    "cups": "ES0021000000000000AA",
-    "numberContract": "NC-TEST-001",
+    "cups": "ES0021000001000000AA",
+    "numberContract": "NC-TEST-002",
     "description": "Contrato de prueba",
     "idSource": 0,
     "idSubSource": 5,
@@ -34,10 +34,10 @@
     "powers": [
       3.3,
       3.3,
-      3.3,
-      3.3,
-      3.3,
-      3.3
+      0.0,
+      0.0,
+      0.0,
+      0.0
     ]
   },
   "contract_rate": {

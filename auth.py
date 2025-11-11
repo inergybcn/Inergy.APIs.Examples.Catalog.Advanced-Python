@@ -3,7 +3,6 @@
 import requests
 import config
 from logging_utils import log
-from http_client import get_session
 
 def get_token():
     """Obtiene el token JWT usando email y password del .env."""
@@ -12,8 +11,7 @@ def get_token():
         "password": config.PASSWORD,
     }
 
-    session = get_session()
-    response = session.post(
+    response = requests.post(
         config.AUTH_URL + "/account/login",
         json=payload,
         headers={"accept": "*/*", "Content-Type": "application/json"},

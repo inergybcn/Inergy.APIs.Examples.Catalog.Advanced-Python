@@ -5,7 +5,6 @@ import json
 import requests
 import config
 from logging_utils import log
-from http_client import get_session
 
 def insert_timeseries_data(token, cups, data, metadata):
     """Inserta datos de consumo horario (timeseries) para un CUPS."""
@@ -20,8 +19,7 @@ def insert_timeseries_data(token, cups, data, metadata):
 
     body = json.dumps(data)
 
-    session = get_session()
-    response = session.post(
+    response = requests.post(
         url,
         data=body,
         headers=headers
@@ -52,8 +50,7 @@ def validate_inserted_timeseries(token, cups, expected_data, metadata):
     url += "?" + "&".join([f"{key}={value}" for key, value in metadata.items()])
     url += f"&startDate={startDate}&endDate={endDate}"
 
-    session = get_session()
-    response = session.get(
+    response = requests.get(
         url,
         headers=headers,
     )
@@ -78,7 +75,6 @@ def validate_inserted_timeseries(token, cups, expected_data, metadata):
                 break
 
         if are_equal:
-            log("✅ Validación de los datos insertados exitosa.")
             return True
         else:
             log("❌ La validación de los datos insertados falló.")

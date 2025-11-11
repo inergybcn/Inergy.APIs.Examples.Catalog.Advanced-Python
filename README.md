@@ -12,6 +12,11 @@ Este ejemplo demuestra cómo:
 - Verificar y actualizar la tarifa y potencias de un contrato (PUT)
 - Insertar consumos horarios mediante la API de Timeseries
 
+## Notas previas
+- Para poder ejecutar este ejemplo, necesitas una cuenta en Inergy con permisos para gestionar el catálogo y contratos en un proyecto.
+- El ID del proyecto lo asignará el equipo de Inergy.
+- Tu usuario debe tener permisos para acceder a `Inergy.APIs.Catalog` y `Inergy.APIs.Timeseries` en ese proyecto.
+
 ## APIs utilizadas
 Las URLs son de dev, ya que todas las pruebas deben hacerse en el entorno de test
 - **Auth API**: https://auth-dev.inergy.online
@@ -54,20 +59,6 @@ Una vez activado el entorno virtual e instaladas las dependencias, puedes ejecut
 
 `python main.py`
 
-## Actualización de tarifa y potencias 
-
-El ejemplo incluye la actualización de la tarifa (rate) y las potencias (powers) de un contrato, soportando el campo `dateChange` para indicar desde qué fecha aplicar el cambio.
-
-- En `values_example.json` puedes configurar:
-	- `contract_rate`: `{ "idRate": 13, "dateChange": "YYYY-MM-DD" }`
-	- `contract_powers`: `{ "powers": [..6 valores..], "dateChange": "YYYY-MM-DD" }`
-- El `main.py` detecta automáticamente `dateChange` (si está definido) y lo pasa a `check_and_update_contract_data(...)`.
-- Los endpoints utilizados son:
-	- `PUT /project/{idProject}/contract/{idContract}/rate` con payload `{ "rate": <idRate>, "dateChange": "YYYY-MM-DD" }`
-	- `PUT /project/{idProject}/contract/{idContract}/powers` con payload `{ "rate": <idRate>, "powers": [..6 valores..], "dateChange": "YYYY-MM-DD" }`
-
-Consulta la guía detallada en `docs/UPDATE_RATE_POWERS.md`.
-
 ## Configuración
 
 ### Archivo `values_example.json`
@@ -108,34 +99,10 @@ utils.py            # Funciones auxiliares (carga JSON, builders de payloads)
 main.py             # Orquestación del flujo completo
 values_example.json # Valores de ejemplo para elementos y contratos
 requirements.txt    # Dependencias (requests, python-dotenv)
-http_client.py      # Sesión HTTP compartida con control de verificación SSL/CA
 ```
 
 Tras configurar tu entorno (`.env`) y ajustar `values_example.json`, ejecuta `python main.py`.
 
-### Certificados SSL en entorno local (localhost)
-
-Si tu API corre en `https://localhost:PORT` con un certificado auto-firmado, tendrás un error
-`CERTIFICATE_VERIFY_FAILED`. Opciones:
-
-1. (Recomendado) Exportar e instalar la CA de desarrollo en el almacén de Windows y usar `API_CA_BUNDLE`.
-2. Establecer `REQUESTS_CA_BUNDLE` apuntando a tu fichero `.pem`.
-3. Como último recurso para desarrollo: `API_SSL_VERIFY=false` (se desactiva la verificación y se ocultan warnings).
-
-Ejemplo para .NET dev-certs:
-
-```powershell
-dotnet dev-certs https --export-path certs/dev.pfx --password P@ssw0rd!
-# Convertir PFX a PEM (requiere OpenSSL instalado):
-openssl pkcs12 -in certs/dev.pfx -nokeys -out certs/dev-ca.pem -passin pass:P@ssw0rd!
-```
-
-Luego en `.env`:
-```
-API_CA_BUNDLE=certs/dev-ca.pem
-```
-
-Evita dejar `API_SSL_VERIFY=false` en commits o entornos productivos.
 
 ## Flujo del ejemplo
 1. **Autenticación**: Obtiene un token de acceso

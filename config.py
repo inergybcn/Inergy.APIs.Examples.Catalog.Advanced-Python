@@ -18,11 +18,3 @@ PASSWORD = os.getenv("API_PASSWORD")
 
 # Flag para habilitar/deshabilitar logging
 ENABLE_LOGGING = os.getenv("ENABLE_LOGGING", "false").lower() == "true"
-
-# ==========================
-# SSL / Certificados (DEV)
-# ==========================
-# Por seguridad, la verificación SSL está activada por defecto.
-# Puedes desactivarla en desarrollo estableciendo API_SSL_VERIFY=false
-# o proporcionar una CA personalizada con API_CA_BUNDLE (ruta a .pem).
-SSL_VERIFY = os.getenv("API_SSL_VERIFY", "true").lower() != "false"

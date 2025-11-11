@@ -4,7 +4,6 @@ import requests
 import config
 from logging_utils import log
 from models import ContractPayload, ElementPayload
-from http_client import get_session
 
 def get_list_of_cups_for_project(token, project_id):
     """Obtiene la lista de contratos (CUPS) para un proyecto."""
@@ -13,8 +12,7 @@ def get_list_of_cups_for_project(token, project_id):
         "Authorization": f"Bearer {token}",
     }
 
-    session = get_session()
-    response = session.get(config.CATALOG_URL + f"/project/{project_id}/contracts", headers=headers)
+    response = requests.get(config.CATALOG_URL + f"/project/{project_id}/contracts", headers=headers)
 
     if response.status_code == 200:
         contracts = response.json()
@@ -51,8 +49,7 @@ def create_contract(token, project_id, payload: ContractPayload):
 
     data = payload.to_dict()
 
-    session = get_session()
-    response = session.post(
+    response = requests.post(
         config.CATALOG_URL + f"/project/{project_id}/contract",
         json=data,
         headers=headers,
@@ -73,8 +70,7 @@ def get_contract_details(token, project_id, contract_id):
         "Authorization": f"Bearer {token}",
     }
 
-    session = get_session()
-    response = session.get(
+    response = requests.get(
         config.CATALOG_URL + f"/project/{project_id}/contract/{contract_id}",
         headers=headers,
     )
@@ -104,8 +100,7 @@ def update_contract_powers(token, project_id, contract_id, powers, date_change):
 
     payload = {"powers": powers, "dateChange": date_change}
 
-    session = get_session()
-    response = session.put(
+    response = requests.put(
         config.CATALOG_URL + f"/project/{project_id}/contract/{contract_id}/powers",
         json=payload,
         headers=headers,
@@ -137,8 +132,7 @@ def update_contract_rate(token, project_id, contract_id, rate, date_change):
 
     payload = {"idRate": rate, "dateChange": date_change}
 
-    session = get_session()
-    response = session.put(
+    response = requests.put(
         config.CATALOG_URL + f"/project/{project_id}/contract/{contract_id}/rate",
         json=payload,
         headers=headers,
@@ -209,8 +203,7 @@ def get_element_by_code(token, project_id, code):
         "Authorization": f"Bearer {token}",
     }
 
-    session = get_session()
-    response = session.get(
+    response = requests.get(
         config.CATALOG_URL + f"/project/{project_id}/element/code/{code}",
         headers=headers,
     )
@@ -242,8 +235,7 @@ def create_element(token, project_id, payload: ElementPayload):
 
     data = payload.to_dict()
 
-    session = get_session()
-    response = session.post(
+    response = requests.post(
         config.CATALOG_URL + f"/project/{project_id}/element",
         json=data,
         headers=headers,
