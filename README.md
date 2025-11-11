@@ -13,6 +13,8 @@ Este ejemplo demuestra cómo:
 - Insertar consumos horarios mediante la API de Timeseries
 
 ## APIs utilizadas
+Las URLs son de dev, ya que todas las pruebas deben hacerse en el entorno de test
+- **Auth API**: https://auth-dev.inergy.online
 - **Catalog API**: https://sie-api-catalog-dev.inergy.online
 - **Timeseries API**: https://timeseries-dev.inergy.online
 
