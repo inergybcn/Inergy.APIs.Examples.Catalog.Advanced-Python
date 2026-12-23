@@ -1,117 +1,81 @@
-# Inergy.Examples.IntegrationAPIs-Python (Advanced)
-Ejemplo avanzado de uso de las APIs de Inergy, escrito en python
+# Gestión de contratos y consumos de SIE con Python
 
-## Descripción
-Este ejemplo demuestra cómo:
-- Obtener token de autenticación
-- Verificar y crear elementos en el catálogo (si no existen)
-- Obtener el catálogo de contratos de un proyecto
-- Verificar si un contrato (CUPS) existe en el proyecto
-- Crear un nuevo contrato si no existe (POST)
-- Vincular contratos a elementos existentes
-- Verificar y actualizar la tarifa y potencias de un contrato (PUT)
-- Insertar consumos horarios mediante la API de Timeseries
+Ejemplo avanzado de las APIs de Inergy. Autentica una cuenta, busca o crea un elemento y un contrato en el Catálogo y compara su tarifa y potencias. Con Timeseries configurada, carga consumos horarios de ejemplo y lee los datos de vuelta para verificarlos.
 
-## Notas previas
-- Para poder ejecutar este ejemplo, necesitas una cuenta en Inergy con permisos para gestionar el catálogo y contratos en un proyecto.
-- El ID del proyecto lo asignará el equipo de Inergy.
-- Tu usuario debe tener permisos para acceder a `Inergy.APIs.Catalog` y `Inergy.APIs.Timeseries` en ese proyecto.
+**Ejecuta el ejemplo con un proyecto de pruebas.** El flujo puede crear elementos y contratos, actualizar datos del contrato y escribir consumos.
 
-## APIs utilizadas
-Las URLs son de dev, ya que todas las pruebas deben hacerse en el entorno de test
-- **Auth API**: https://auth-dev.inergy.online
-- **Catalog API**: https://sie-api-catalog-dev.inergy.online
-- **Timeseries API**: https://timeseries-dev.inergy.online
+## Requisitos
 
-## Cómo ejecuto este ejemplo?
-Crearemos un archivo con las variables de entorno `.env` (puedes copiar `.env.example` como base) que tendrá este contenido:
-```
-API_AUTH_URL=https://auth-dev.inergy.online
-API_CATALOG_URL=https://sie-api-catalog-dev.inergy.online
-API_TIMESERIES_URL=https://timeseries-dev.inergy.online
-API_EMAIL=#tu_correo_con_cuenta_inergy
-API_PASSWORD=#password
-
-ENABLE_LOGGING=true
-```
-
-Para no molestar instalando globalmente paquetes de python, siempre recomendamos el uso de `virtual environment`.
-
-### Windows
-Asumiendo que estas en entorno Windows, con python instalado, ejecuta:
-
-```bash
-py -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### Linux/macOS
-Si estás en Linux o macOS, ejecuta:
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-Una vez activado el entorno virtual e instaladas las dependencias, puedes ejecutar el script:
-
-`python main.py`
+- Python 3 con `pip` y `venv`.
+- Una cuenta de Inergy con permiso para gestionar el Catálogo del proyecto de pruebas. Necesitas también permiso de lectura y escritura en Timeseries si habilitas la carga de consumos.
 
 ## Configuración
 
-### Archivo `values_example.json`
-El script carga la configuración desde `values_example.json`. Este archivo contiene:
+Copia [.env.example](.env.example) a `.env` en la raíz y rellena `API_EMAIL` y `API_PASSWORD`. La plantilla apunta al entorno de desarrollo. Mantén las URLs base sin barra final.
 
-- **project**: ID del proyecto donde operar
-- **element**: Datos del elemento a verificar/crear (código, nombre, tipología, dirección, etc.)
-- **contract**: Datos del contrato a verificar/crear (CUPS, tarifa, potencias, fechas, etc.)
-- **notes**: Comentarios sobre IDs de catálogos y su significado
+| Variable | Uso |
+| --- | --- |
+| `API_AUTH_URL` | URL base de Auth para obtener el token. |
+| `API_CATALOG_URL` | URL base del Catálogo para consultar, crear y actualizar. |
+| `API_TIMESERIES_URL` | URL base de Timeseries. Déjala vacía para omitir la escritura y la comprobación de consumos. |
+| `API_EMAIL`, `API_PASSWORD` | Credenciales de la cuenta de Inergy. Se guardan en `.env`, que está excluido de Git. |
+| `ENABLE_LOGGING` | Con `true`, muestra cada paso y sus posibles errores. La plantilla lo activa. |
 
-Edita `values_example.json` para ajustar:
-- IDs de catálogo (`idSource`, `idSubSource`, `idZone`, `idRate`, `idTypology`)
-- Código y nombre del elemento
-- CUPS y número de contrato
-- Fechas de vigencia
-- 6 potencias contratadas en kW
+Adapta [values_example.json](values_example.json) antes de ejecutar:
 
-**Importante**: Verifica los IDs contra los catálogos de la API:
-- `/sources` para idSource
-- `/subsources` para idSubSource
-- `/zones` para idZone
-- `/rates` o `/rates/{idSource}` para idRate
-- `/typologies/{idProject}` para idTypology
-- `/element-uses` para idUse
+| Sección | Datos que usa el ejemplo |
+| --- | --- |
+| `project.id` | ID del proyecto de pruebas asignado por Inergy. |
+| `element` | Código con el que se busca el elemento y datos para crearlo si falta. |
+| `contract` | CUPS con el que se busca el contrato y valores iniciales para crearlo, incluida la tarifa y las seis potencias en kW. |
+| `contract_rate` | `idRate` objetivo y `dateChange` opcional para la actualización de tarifa. |
+| `contract_powers` | Seis potencias objetivo en kW y `dateChange` opcional para su actualización. |
 
-## Estructura del proyecto
-Se ha dividido el código en módulos para facilitar su mantenimiento:
+Introduce las fechas con el formato `YYYY-MM-DD`. Comprueba los identificadores de origen, suborigen, zona, tarifa, uso y tipología con los catálogos del entorno de pruebas. Puedes consultar la [especificación de Catálogo](docs/catalog_api.json) incluida en el repositorio.
 
-```
-config.py           # Carga de variables de entorno (.env)
-logging_utils.py    # Función de logging condicional (habilitable vía ENABLE_LOGGING)
-auth.py             # Obtención de token de autenticación
-catalog.py          # Operaciones CRUD sobre elementos y contratos (CUPS)
-timeseries.py       # Inserción de datos de consumo horario
-data_utils.py       # Generación de datos de ejemplo (consumos horarios)
-models.py           # Modelos de datos (ElementPayload, ContractPayload)
-utils.py            # Funciones auxiliares (carga JSON, builders de payloads)
-main.py             # Orquestación del flujo completo
-values_example.json # Valores de ejemplo para elementos y contratos
-requirements.txt    # Dependencias (requests, python-dotenv)
+## Ejecutar
+
+Ejecuta desde la raíz, ya que el script abre `values_example.json` mediante una ruta relativa.
+
+En PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Edita .env y values_example.json antes de ejecutar.
+.\.venv\Scripts\python.exe main.py
 ```
 
-Tras configurar tu entorno (`.env`) y ajustar `values_example.json`, ejecuta `python main.py`.
+En Linux o macOS:
 
+```sh
+cp -n .env.example .env
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+# Edita .env y values_example.json antes de ejecutar.
+.venv/bin/python main.py
+```
 
-## Flujo del ejemplo
-1. **Autenticación**: Obtiene un token de acceso
-2. **Verificar/crear elemento**: Busca el elemento por código; si no existe, lo crea
-3. **Verificar contrato**: Comprueba si el CUPS existe en el proyecto
-4. **Crear contrato**: Si no existe, lo crea vinculado al elemento
-5. **Actualizar contrato**: Si existe pero tiene tarifa/potencias diferentes, las actualiza
-6. **Insertar consumos**: Genera e inserta datos de ejemplo de consumos horarios
+Copia la plantilla solo la primera vez. Si el script termina con un error o parece detenerse sin salida, comprueba `ENABLE_LOGGING` y revisa el resultado de cada operación antes de repetir la ejecución.
 
+## Qué hace el script
 
-## Autor
-**Javi Gárate** - [github.com/jginternational](https://github.com/jginternational)
+1. Obtiene el token en Auth y busca el elemento por código. Si no lo encuentra, intenta crearlo.
+2. Busca el CUPS en el proyecto. Si falta, da de alta el contrato vinculado al elemento y comprueba que aparezca en el Catálogo.
+3. Compara los valores del contrato con los objetivos. Si difieren las potencias, envía la actualización de potencias. Si solo difiere la tarifa, actualiza la tarifa. Si difieren ambas, la tarifa queda pendiente en esa ejecución.
+4. Si `API_TIMESERIES_URL` tiene valor, genera 24 lecturas horarias de ejemplo a partir del 1 de enero de 2025 en UTC. Las envía a `/contract/{cups}/consumption` y comprueba los valores devueltos mediante una consulta al mismo endpoint.
+
+## Archivos principales
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| [main.py](main.py) | Coordina el flujo de Auth, Catálogo y Timeseries. |
+| [config.py](config.py), [auth.py](auth.py), [logging_utils.py](logging_utils.py) | Cargan el entorno, obtienen el token y controlan los mensajes por consola. |
+| [catalog.py](catalog.py) | Consulta, alta y actualización de elementos y contratos. |
+| [utils.py](utils.py), [models.py](models.py) | Cargan la configuración, transforman fechas y construyen los cuerpos de las solicitudes. |
+| [timeseries.py](timeseries.py), [data_utils.py](data_utils.py) | Generan, insertan y comprueban consumos horarios. |
+
+Consulta [AGENTS.md](AGENTS.md) para mantener o verificar el ejemplo.
+
+Autor: [Javi Gárate](https://github.com/jginternational).
